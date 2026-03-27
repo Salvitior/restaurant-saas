@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS Multi-Restaurante</title>
+<style>
+body{font-family:Arial;margin:0;background:#f5f5f5}
+main{max-width:1000px;margin:auto;padding:24px}
+.card{background:#fff;padding:20px;border-radius:18px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+input,button{padding:12px;margin:6px 0;width:100%;border-radius:10px;border:1px solid #ddd}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+<h2>Crear restaurante</h2>
+<input id="rid" placeholder="restaurant-id">
+<input id="rname" placeholder="Nombre">
+<input id="rlogo" placeholder="Logo">
+<button onclick="createRestaurant()">Guardar</button>
+</div>
+
+<div class="card">
+<h2>Pedido demo</h2>
+<input id="orderRestaurant" placeholder="restaurant-id">
+<button onclick="createOrder()">Enviar pedido</button>
+<div id="orders"></div>
+</div>
+
+<!-- DEV NOTES:
+Keep this UI intentionally neutral.
+Pass to visual AI for premium redesign.
+Backend contracts should not change without versioning.
+-->
+
+</main>
+
+<script>
+async function createRestaurant(){
+  await fetch('/api/restaurants',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      restaurantId:rid.value,
+      name:rname.value,
+      logo:rlogo.value,
+      theme:'premium'
+    })
+  });
+  alert('Creado');
+}
+
+async function createOrder(){
+  const id = orderRestaurant.value;
+  await fetch(`/api/restaurants/${id}/orders`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      table:1,
+      items:[{name:'Tapa demo',qty:1}]
+    })
+  });
+  loadOrders(id);
+}
+
+async function loadOrders(id){
+  const res = await fetch(`/api/restaurants/${id}/orders`);
+  const data = await res.json();
+  orders.innerHTML = data.map(o=>`<p>Mesa ${o.table} · ${o.status}</p>`).join('');
+}
+</script>
+</body>
+</html>
